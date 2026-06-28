@@ -6,6 +6,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-ananthavishnu--kg-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ananthavishnu-kg)
 [![Repo](https://img.shields.io/badge/🤖_Synapse_ERP-View_Repository-1DB87A?style=for-the-badge&logoColor=white)](https://github.com/ananthavishnu-kg/Synapse-ERP-AI-Agent)
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Try_It_Here-1DB87A?style=for-the-badge&logoColor=white)](https://synapse-erp-ai-agent.onrender.com)
 
 </div>
 
@@ -30,6 +31,13 @@
 Powered by **Groq's Llama 3.3 70B** model through a **LangChain agent**, Synapse ERP understands natural language, reasons through multi-step tasks, and always asks for your confirmation before making any changes.
 
 > 🤖 *"Talk to your ERP system like a human. Let AI handle the rest."*
+</div>
+
+<div align="center">
+
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Try_It_Here-1DB87A?style=for-the-badge&logoColor=white)](https://synapse-erp-ai-agent.onrender.com)
+
+</div>
 
 ---
 
