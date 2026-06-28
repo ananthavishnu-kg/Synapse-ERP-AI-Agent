@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synapse ERP</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ─── Theme variables ───────────────────────────────────────────────── */
+    :root, [data-theme="light"] {
+      --bg-page:      #F4F6F8;
+      --bg-surface:   #FFFFFF;
+      --bg-subtle:    #F0F2F5;
+      --border:       #E2E6EA;
+      --border-soft:  #EDF0F3;
+
+      --text-primary:   #111827;
+      --text-secondary: #6B7280;
+      --text-muted:     #9CA3AF;
+
+      --teal-50:  #E1F5EE;
+      --teal-100: #9FE1CB;
+      --teal-600: #0F6E56;
+      --teal-700: #085041;
+
+      --amber-50:  #FAEEDA;
+      --amber-600: #BA7517;
+
+      --purple-50:  #EEEDFE;
+      --purple-600: #534AB7;
+
+      --red-50:  #FCEBEB;
+      --red-600: #A32D2D;
+
+      --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg-page:      #0F1117;
+      --bg-surface:   #1A1D27;
+      --bg-subtle:    #22263A;
+      --border:       #2A2D3E;
+      --border-soft:  #232638;
+
+      --text-primary:   #E8EAF0;
+      --text-secondary: #8B90A7;
+      --text-muted:     #555A72;
+
+      --teal-50:  #0D2E24;
+      --teal-100: #0D4A35;
+      --teal-600: #1DB87A;
+      --teal-700: #17A368;
+
+      --amber-50:  #2A1F08;
+      --amber-600: #F0A030;
+
+      --purple-50:  #1A1840;
+      --purple-600: #8B85E0;
+
+      --red-50:  #2A0F0F;
+      --red-600: #E05555;
+
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* ─── Company bar ───────────────────────────────────────────────────── */
+    .company-bar {
+      background: #0E1320;
+      border-bottom: 2px solid #1DB87A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px 12px;
+      flex-shrink: 0;
+      z-index: 11;
+      position: relative;
+    }
+    [data-theme="light"] .company-bar {
+      background: #0E1320;
+    }
+    [data-theme="dark"] .company-bar {
+      background: #080B12;
+    }
+    .company-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #FFFFFF 0%, #1DB87A 60%, #FFFFFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .company-tag {
+      font-size: 10px;
+      color: #4A5278;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    .company-bar-side {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: #4A5278;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .company-bar-side span { color: #1DB87A; font-weight: 600; }
+
+    /* ─── Base ──────────────────────────────────────────────────────────── */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ─── Top bar ───────────────────────────────────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 32px; height: 32px;
+      background: var(--teal-600);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+      box-shadow: var(--shadow);
+    }
+    .brand-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .brand-sub  { font-size: 11px; color: var(--text-muted); letter-spacing: 0.02em; margin-top: 1px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .live-badge {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--teal-600);
+      background: var(--teal-50); padding: 4px 10px;
+      border-radius: 20px; font-weight: 600;
+      border: 1px solid var(--teal-100);
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal-600);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    .btn-top {
+      font-size: 12px; font-family: inherit;
+      color: var(--text-secondary); background: var(--bg-subtle);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-top:hover { background: var(--border); color: var(--text-primary); }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 38px; height: 22px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--teal-600);
+      top: 2px; left: 2px;
+      transition: transform 0.2s;
+    }
+    [data-theme="dark"] .theme-toggle::after { transform: translateX(16px); }
+    .toggle-wrap {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; color: var(--text-muted);
+    }
+
+    /* ─── Main layout ───────────────────────────────────────────────────── */
+    .main {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ─── Sidebar ───────────────────────────────────────────────────────── */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .section-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--text-muted);
+      padding: 14px 18px 8px;
+    }
+
+    /* Error banner */
+    .error-banner {
+      margin: 0 14px 6px;
+      padding: 9px 13px;
+      background: var(--red-50);
+      border: 1px solid var(--red-600);
+      border-radius: 8px;
+      font-size: 12px; color: var(--red-600);
+      display: none; align-items: flex-start; gap: 7px;
+      line-height: 1.4;
+    }
+    .error-banner.visible { display: flex; }
+
+    /* Metric cards */
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 4px 14px 12px; }
+    .metric {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-soft);
+      transition: background 0.2s;
+    }
+    .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+    .metric-val   { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .metric-sub   { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .metric.pending .metric-val  { color: var(--amber-600); }
+    .metric.approved .metric-val { color: var(--teal-600); }
+    .metric.rejected .metric-val { color: var(--red-600); }
+
+    /* Search bar */
+    .po-search-wrap {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .po-search {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px 7px 32px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .po-search::placeholder { color: var(--text-muted); }
+    .po-search:focus {
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 2px rgba(15,110,86,0.1);
+    }
+    .po-search-icon {
+      position: absolute;
+      left: 26px;
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+      margin-top: -26px;
+      display: block;
+    }
+    .search-container { position: relative; }
+    .search-icon-abs {
+      position: absolute;
+      left: 10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 48px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 999;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      background: #0E1320;
+      border: 1px solid #2A2D3E;
+      border-left: 3px solid #1DB87A;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #E8EAF0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      min-width: 240px;
+      animation: slideIn 0.25s ease;
+    }
+    .toast.error   { border-left-color: #E05555; }
+    .toast.warning { border-left-color: #F0A030; }
+    .toast-icon  { font-size: 16px; flex-shrink: 0; }
+    .toast-msg   { flex: 1; font-weight: 500; }
+    .toast-close {
+      background: none; border: none; color: #4A5278;
+      cursor: pointer; font-size: 16px; padding: 0; line-height: 1;
+    }
+    .toast-close:hover { color: #E8EAF0; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(30px); }
+    }
+
+    /* PO list */
+    .po-scroll { flex: 1; overflow-y: auto; }
+    .po-scroll::-webkit-scrollbar { width: 4px; }
+    .po-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .po-header {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--text-muted);
+      padding: 10px 18px 8px;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky; top: 0;
+      background: var(--bg-surface);
+      transition: background 0.2s;
+    }
+
+    .po-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.1s;
+      cursor: default;
+    }
+    .po-row:hover { background: var(--bg-subtle); }
+    .po-id     { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .po-vendor { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .po-desc   { font-size: 11px; color: var(--text-secondary); margin-top: 2px; font-style: italic; }
+    .po-right  { display: flex; align-items: center; gap: 8px; }
+    .po-amount { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+
+    .badge {
+      font-size: 10px; font-weight: 700;
+      padding: 3px 8px; border-radius: 20px;
+      letter-spacing: 0.03em;
+    }
+    .badge-PENDING  { background: var(--amber-50); color: var(--amber-600); }
+    .badge-APPROVED { background: var(--teal-50);  color: var(--teal-600); }
+    .badge-REJECTED { background: var(--red-50);   color: var(--red-600); }
+
+    .po-empty {
+      padding: 32px 18px; text-align: center;
+      color: var(--text-muted); font-size: 12px; line-height: 1.7;
+    }
+    .po-empty-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.3; }
+
+    /* ─── Chat panel ────────────────────────────────────────────────────── */
+    .chat-panel {
+      display: flex; flex-direction: column;
+      background: var(--bg-page);
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .chat-header {
+      padding: 13px 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .chat-title    { font-size: 14px; font-weight: 700; }
+    .chat-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .messages {
+      flex: 1; overflow-y: auto;
+      padding: 22px 22px 10px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Empty state */
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      color: var(--text-muted); text-align: center; padding: 40px 20px;
+    }
+    .empty-icon  { font-size: 40px; opacity: 0.2; }
+    .empty-title { font-size: 16px; font-weight: 700; color: var(--text-secondary); }
+    .empty-desc  { font-size: 12px; line-height: 1.7; max-width: 230px; }
+
+    /* Messages */
+    .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 88%; }
+    .msg.user { margin-left: auto; flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .msg-avatar.agent { background: var(--teal-50); color: var(--teal-600); }
+    .msg-avatar.user  { background: var(--purple-50); color: var(--purple-600); }
+
+    .msg-bubble {
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 13.5px; line-height: 1.65;
+    }
+    .msg-bubble.agent {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .msg-bubble.user {
+      background: var(--teal-600);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Reasoning trace */
+    .trace-wrap { margin-top: 8px; }
+    .trace-toggle {
+      font-size: 11px; color: var(--text-muted);
+      cursor: pointer; list-style: none;
+      display: flex; align-items: center; gap: 5px; padding: 2px 0;
+    }
+    .trace-toggle::-webkit-details-marker { display: none; }
+    .trace-inner {
+      margin-top: 6px; padding: 9px 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 11.5px; color: var(--text-secondary); line-height: 1.6;
+      transition: background 0.2s;
+    }
+    .trace-step::before { content: "→ "; color: var(--teal-600); font-weight: 700; }
+
+    /* Confirm chip */
+    .confirm-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 6px 14px;
+      background: var(--teal-50); color: var(--teal-600);
+      border: 1px solid var(--teal-100); border-radius: 20px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background 0.1s;
+    }
+    .confirm-chip:hover { background: var(--teal-100); }
+
+    /* Typing indicator */
+    .typing-wrap { display: flex; gap: 10px; align-items: center; }
+    .typing-bubble {
+      padding: 13px 17px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow);
+    }
+    .typing-dots { display: flex; gap: 5px; }
+    .typing-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--text-muted);
+      animation: blink 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+    /* ─── Input area ────────────────────────────────────────────────────── */
+    .input-area {
+      padding: 12px 22px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; }
+    .pill {
+      font-size: 11.5px; padding: 5px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 20px; cursor: pointer;
+      color: var(--text-secondary); white-space: nowrap;
+      transition: background 0.1s, color 0.1s;
+      font-weight: 500;
+    }
+    .pill:hover { background: var(--border); color: var(--text-primary); }
+
+    .input-row { display: flex; gap: 9px; align-items: center; }
+    .input-wrap {
+      flex: 1; display: flex; align-items: center;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0 14px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.2s;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(15,110,86,0.12);
+    }
+    #chatInput {
+      flex: 1; background: none; border: none; outline: none;
+      font-size: 13.5px; color: var(--text-primary);
+      font-family: inherit; padding: 11px 0;
+    }
+    #chatInput::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      width: 40px; height: 40px; border-radius: 11px; border: none;
+      background: var(--teal-600); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; font-size: 16px;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: var(--shadow);
+    }
+    .send-btn:hover  { background: var(--teal-700); }
+    .send-btn:active { transform: scale(0.93); }
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ─── Footer bar ────────────────────────────────────────────────────── */
+    .footer-bar {
+      height: 32px;
+      background: #0E1320;
+      border-top: 2px solid #1DB87A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      flex-shrink: 0;
+      z-index: 11;
+    }
+    [data-theme="dark"] .footer-bar { background: #080B12; }
+    .footer-left {
+      font-size: 11px;
+      color: #4A5278;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .footer-left span { color: #1DB87A; }
+    .footer-center {
+      font-size: 10px;
+      color: #4A5278;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #4A5278;
+      font-weight: 500;
+    }
+    .footer-status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #1DB87A;
+      animation: pulse 2s infinite;
+    }
+    .footer-status-dot.offline { background: #E05555; animation: none; }
+    .footer-status-text { color: #1DB87A; font-weight: 600; }
+    .footer-status-text.offline { color: #E05555; }
+  </style>
+</head>
+<body>
+
+<!-- COMPANY BAR -->
+<div class="company-bar">
+  <div class="company-name">Synapse</div>
+  <div class="company-tag">Enterprise Resource Planning</div>
+  <div class="company-bar-side">Powered by <span>Synapse AI</span></div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon">⬡</div>
+    <div>
+      <div class="brand-name">ERP assistant</div>
+      <div class="brand-sub">Groq · Llama 3.3 70B · Mock backend</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge">
+      <div class="live-dot"></div>Live
+    </div>
+    <button class="btn-top" onclick="loadState()">↻ Refresh</button>
+    <div class="toggle-wrap">
+      <span id="themeLabel">☀️</span>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode"></button>
+      <span>🌙</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="section-label">Overview</div>
+
+    <div class="error-banner" id="errorBanner">
+      ⚠ Can't reach the ERP server. Make sure it's running on port 8000.
+    </div>
+
+    <div class="metrics">
+      <div class="metric pending">
+        <div class="metric-label">Pending</div>
+        <div class="metric-val" id="metPendingAmt">$0</div>
+        <div class="metric-sub" id="metPendingCount">0 orders</div>
+      </div>
+      <div class="metric approved">
+        <div class="metric-label">Approved</div>
+        <div class="metric-val" id="metApprovedAmt">$0</div>
+        <div class="metric-sub" id="metApprovedCount">0 orders</div>
+      </div>
+      <div class="metric rejected">
+        <div class="metric-label">Rejected</div>
+        <div class="metric-val" id="metRejectedAmt">$0</div>
+        <div class="metric-sub" id="metRejectedCount">0 orders</div>
+      </div>
+    </div>
+
+    <div class="po-scroll">
+      <div class="po-header">Purchase Orders</div>
+      <div class="po-search-wrap">
+        <div class="search-container">
+          <span class="search-icon-abs">🔍</span>
+          <input class="po-search" id="poSearch" type="text" placeholder="Search by ID, vendor or description…" oninput="filterPO()" />
+        </div>
+      </div>
+      <div id="poList">
+        <div class="po-empty">
+          <div class="po-empty-icon">📋</div>
+          No orders loaded yet.<br>Ask the assistant to fetch them.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-title">Agent chat</div>
+      <div class="chat-subtitle">Ask in plain English — write actions require your confirmation</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🤖</div>
+        <div class="empty-title">Hi, I'm Aria</div>
+        <div class="empty-desc">Your ERP assistant. Ask me anything about vendors, purchase orders, or just say hello!</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="pills" id="pills">
+        <span class="pill" onclick="usePill(this)">show me all vendors</span>
+        <span class="pill" onclick="usePill(this)">show pending purchase orders</span>
+        <span class="pill" onclick="usePill(this)">approve PO1001</span>
+        <span class="pill" onclick="usePill(this)">create a PO of $2500 for vendor V001</span>
+        <span class="pill" onclick="usePill(this)">spend summary</span>
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <input type="text" id="chatInput"
+            placeholder='Try: "approve all pending purchase orders under $5000"' />
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Theme ───────────────────────────────────────────────────────────────
+  const html = document.documentElement;
+
+  function applyTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    localStorage.setItem('erp-theme', theme);
+  }
+
+  function toggleTheme() {
+    const current = html.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  // Load saved preference
+  const saved = localStorage.getItem('erp-theme');
+  if (saved) applyTheme(saved);
+
+  // ── Helpers ─────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  let history = [];
+  let busy = false;
+  let allPOs = [];
+
+  function fmt(val) {
+    return '$' + Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
+
+  // ── Toast ────────────────────────────────────────────────────────────────
+  function showToast(message, type = 'success', duration = 3500) {
+    const icons = { success: '✅', error: '❌', warning: '⚠️' };
+    const container = $('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type !== 'success' ? type : ''}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${icons[type] || '✅'}</span>
+      <span class="toast-msg">${message}</span>
+      <button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'slideOut 0.25s ease forwards';
+      setTimeout(() => toast.remove(), 250);
+    }, duration);
+  }
+
+  // ── PO list render + filter ───────────────────────────────────────────────
+  function renderPOList(pos) {
+    const list = $('poList');
+    if (!pos.length) {
+      list.innerHTML = `<div class="po-empty"><div class="po-empty-icon">📋</div>No orders found.</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    pos.forEach(p => {
+      const id     = p.ID || p.id || '—';
+      const vendor = p.vendor_ID || p.vendorId || p.vendor || '—';
+      const amt    = p.amount || 0;
+      const status = (p.status || 'unknown').toUpperCase();
+      const desc   = p.description || '';
+      const row    = document.createElement('div');
+      row.className = 'po-row';
+      row.innerHTML = `
+        <div>
+          <div class="po-id">${id}</div>
+          <div class="po-vendor">${vendor}</div>
+          ${desc ? `<div class="po-desc">${desc}</div>` : ''}
+        </div>
+        <div class="po-right">
+          <span class="po-amount">${fmt(amt)}</span>
+          <span class="badge badge-${status}">${status}</span>
+        </div>`;
+      list.appendChild(row);
+    });
+  }
+
+  function filterPO() {
+    const q = ($('poSearch').value || '').toLowerCase().trim();
+    if (!q) { renderPOList(allPOs); return; }
+    const filtered = allPOs.filter(p => {
+      const id     = (p.ID || p.id || '').toLowerCase();
+      const vendor = (p.vendor_ID || p.vendor || '').toLowerCase();
+      const desc   = (p.description || '').toLowerCase();
+      const status = (p.status || '').toLowerCase();
+      return id.includes(q) || vendor.includes(q) || desc.includes(q) || status.includes(q);
+    });
+    renderPOList(filtered);
+  }
+
+  function usePill(el) {
+    $('chatInput').value = el.textContent.trim();
+    $('chatInput').focus();
+  }
+
+  function clearEmpty() {
+    const e = $('emptyState');
+    if (e) e.remove();
+  }
+
+  // ── Sidebar ──────────────────────────────────────────────────────────────
+  async function loadState() {
+    try {
+      const res  = await fetch('/api/state');
+      const data = await res.json();
+
+      $('errorBanner').classList.toggle('visible', !data.erp_reachable);
+
+      // Footer status
+      const dot    = $('footerDot');
+      const status = $('footerStatus');
+      if (data.erp_reachable) {
+        dot.className    = 'footer-status-dot';
+        status.className = 'footer-status-text';
+        status.textContent = 'Server Online';
+      } else {
+        dot.className    = 'footer-status-dot offline';
+        status.className = 'footer-status-text offline';
+        status.textContent = 'Server Offline';
+      }
+
+      const pos = Array.isArray(data.purchase_orders)
+        ? data.purchase_orders
+        : (data.purchase_orders?.value ?? []);
+
+      const pending  = pos.filter(p => (p.status || '').toLowerCase() === 'pending');
+      const approved = pos.filter(p => (p.status || '').toLowerCase() === 'approved');
+      const rejected = pos.filter(p => (p.status || '').toLowerCase() === 'rejected');
+      const pSum = pending.reduce((s, p)  => s + (p.amount || 0), 0);
+      const aSum = approved.reduce((s, p) => s + (p.amount || 0), 0);
+      const rSum = rejected.reduce((s, p) => s + (p.amount || 0), 0);
+
+      $('metPendingAmt').textContent    = fmt(pSum);
+      $('metPendingCount').textContent  = pending.length + ' order' + (pending.length !== 1 ? 's' : '');
+      $('metApprovedAmt').textContent   = fmt(aSum);
+      $('metApprovedCount').textContent = approved.length + ' order' + (approved.length !== 1 ? 's' : '');
+      $('metRejectedAmt').textContent   = fmt(rSum);
+      $('metRejectedCount').textContent = rejected.length + ' order' + (rejected.length !== 1 ? 's' : '');
+
+      allPOs = pos;
+      renderPOList(pos);
+    } catch {
+      $('errorBanner').classList.add('visible');
+    }
+  }
+
+  // ── Chat ─────────────────────────────────────────────────────────────────
+  function addMessage(role, html, extraEl) {
+    clearEmpty();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    const avatar = role === 'agent' ? '🤖' : 'You';
+    wrap.innerHTML = `
+      <div class="msg-avatar ${role}">${avatar}</div>
+      <div class="msg-bubble ${role}">${html}</div>`;
+    if (extraEl) wrap.querySelector('.msg-bubble').appendChild(extraEl);
+    $('messages').appendChild(wrap);
+    $('messages').scrollTop = $('messages').scrollHeight;
+    return wrap;
+  }
+
+  function showTyping() {
+    clearEmpty();
+    const wrap = document.createElement('div');
+    wrap.className = 'typing-wrap';
+    wrap.id = 'typing';
+    wrap.innerHTML = `
+      <div class="msg-avatar agent">🤖</div>
+      <div class="typing-bubble">
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>`;
+    $('messages').appendChild(wrap);
+    $('messages').scrollTop = $('messages').scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = $('typing');
+    if (t) t.remove();
+  }
+
+  function renderReply(text, steps) {
+    const safe = text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+
+    let extra = null;
+    if (/proposed|confirm with.{0,10}yes/i.test(text)) {
+      extra = document.createElement('span');
+      extra.className = 'confirm-chip';
+      extra.textContent = '✓ Yes, proceed';
+      extra.style.display = 'block';
+      extra.onclick = () => { extra.remove(); $('chatInput').value = 'yes'; sendMessage(); };
+    }
+
+    let traceEl = null;
+    if (steps && steps.length) {
+      traceEl = document.createElement('details');
+      traceEl.className = 'trace-wrap';
+      const rows = steps.map(s => `<div class="trace-step">${s.summary || s.tool}</div>`).join('');
+      traceEl.innerHTML = `<summary class="trace-toggle">▸ Reasoning trace (${steps.length} step${steps.length > 1 ? 's' : ''})</summary><div class="trace-inner">${rows}</div>`;
+    }
+
+    const msg = addMessage('agent', safe, extra);
+    if (traceEl) msg.querySelector('.msg-bubble').appendChild(traceEl);
+  }
+
+  async function sendMessage() {
+    const input = $('chatInput');
+    const text  = input.value.trim();
+    if (!text || busy) return;
+    input.value = '';
+    busy = true;
+    $('sendBtn').disabled = true;
+
+    addMessage('user', text.replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    showTyping();
+
+    try {
+      const res  = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history }),
+      });
+      const data = await res.json();
+      removeTyping();
+      history.push({ role: 'user', content: text });
+      history.push({ role: 'assistant', content: data.reply });
+      renderReply(data.reply, data.steps);
+
+      // Toast notifications for write actions
+      const reply = data.reply.toLowerCase();
+      if (reply.includes('confirmed') || reply.includes('done:')) {
+        if (reply.includes('approved')) {
+          const match = data.reply.match(/PO\d+/g);
+          const ids = match ? match.join(', ') : 'Purchase order';
+          showToast(`${ids} approved successfully!`, 'success');
+        } else if (reply.includes('rejected')) {
+          const match = data.reply.match(/PO\d+/g);
+          const ids = match ? match.join(', ') : 'Purchase order';
+          showToast(`${ids} rejected.`, 'warning');
+        } else if (reply.includes('set') || reply.includes('updated')) {
+          showToast('Purchase order updated successfully!', 'success');
+        } else {
+          showToast('Action completed successfully!', 'success');
+        }
+      }
+      if (reply.includes('failed')) {
+        showToast('Action failed. Check the chat for details.', 'error');
+      }
+
+      await loadState();
+    } catch {
+      removeTyping();
+      addMessage('agent', 'Something went wrong. Is the server running?');
+    }
+
+    busy = false;
+    $('sendBtn').disabled = false;
+    input.focus();
+  }
+
+  $('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  loadState();
+</script>
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- FOOTER BAR -->
+<div class="footer-bar">
+  <div class="footer-left">© 2026 <span>Synapse ERP</span>. All rights reserved.</div>
+  <div class="footer-center">v1.0.0 · Mock Backend</div>
+  <div class="footer-right">
+    <div class="footer-status-dot" id="footerDot"></div>
+    <span class="footer-status-text" id="footerStatus">Server Online</span>
+  </div>
+</div>
+
+</body>
+</html>
